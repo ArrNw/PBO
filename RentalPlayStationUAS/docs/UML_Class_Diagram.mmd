@@ -1,0 +1,190 @@
+classDiagram
+    direction TB
+
+    class UnitKonsol {
+        <<abstract>>
+        -String idUnit
+        -String nama
+        -double hargaPerJam
+        -boolean tersedia
+        +UnitKonsol(String idUnit, String nama, double hargaPerJam)
+        +getIdUnit() String
+        +getNama() String
+        +getHargaPerJam() double
+        +isTersedia() boolean
+        +setTersedia(boolean tersedia) void
+        +hitungBiaya(int durasi)* double
+        +getFasilitas()* String
+        +getKategori()* String
+        +toString() String
+    }
+
+    class KonsolReguler {
+        +KonsolReguler(String idUnit, String nama, double hargaPerJam)
+        +hitungBiaya(int jam) double
+        +getFasilitas() String
+        +getKategori() String
+    }
+
+    class KonsolVIP {
+        -double PERSEN_DISKON$
+        -String bonusMinuman
+        +KonsolVIP(String idUnit, String nama, double hargaPerJam, String bonusMinuman)
+        +getBonusMinuman() String
+        +hitungBiaya(int jam) double
+        +hitungDiskon(double totalSebelumDiskon) double
+        +getInfoDiskon() String
+        +getFasilitas() String
+        +getKategori() String
+    }
+
+    class PaketRentalRumah {
+        -double PERSEN_DISKON_3HARI$
+        -int jumlahStick
+        -boolean termasukTv
+        -double biayaAntar
+        +PaketRentalRumah(String idUnit, String nama, double hargaPerHari, int jumlahStick, boolean termasukTv, double biayaAntar)
+        +getJumlahStick() int
+        +isTermasukTv() boolean
+        +getBiayaAntar() double
+        +hitungBiaya(int hari) double
+        +hitungDiskon(double totalSebelumDiskon) double
+        +getInfoDiskon() String
+        +getFasilitas() String
+        +getKategori() String
+        +toString() String
+    }
+
+    UnitKonsol <|-- KonsolReguler
+    UnitKonsol <|-- KonsolVIP
+    UnitKonsol <|-- PaketRentalRumah
+
+    class Diskonable {
+        <<interface>>
+        +hitungDiskon(double totalSebelumDiskon) double
+        +getInfoDiskon() String
+    }
+
+    Diskonable <|.. KonsolVIP
+    Diskonable <|.. PaketRentalRumah
+
+    class MetodePembayaran {
+        <<interface>>
+        +bayar(double total) boolean
+        +getNamaMetode() String
+    }
+
+    class PembayaranTunai {
+        -double uangDibayar
+        -double kembalian
+        +PembayaranTunai(double uangDibayar)
+        +bayar(double total) boolean
+        +getNamaMetode() String
+    }
+
+    class PembayaranQRIS {
+        -String idTransaksiQris
+        -boolean sudahScan
+        +PembayaranQRIS(String idTransaksiQris)
+        +getIdTransaksiQris() String
+        +konfirmasiScan() void
+        +isSudahScan() boolean
+        +bayar(double total) boolean
+        +getNamaMetode() String
+    }
+
+    MetodePembayaran <|.. PembayaranTunai
+    MetodePembayaran <|.. PembayaranQRIS
+
+    class Pelanggan {
+        -String idPelanggan
+        -String nama
+        -String noHp
+        -boolean member
+        +Pelanggan(String idPelanggan, String nama, String noHp, boolean member)
+        +getIdPelanggan() String
+        +getNama() String
+        +getNoHp() String
+        +isMember() boolean
+        +setMember(boolean member) void
+        +setNoHp(String noHp) void
+        +toString() String
+    }
+
+    class MenuMakanan {
+        -String idMenu
+        -String nama
+        -double harga
+        -String kategori
+        +MenuMakanan(String idMenu, String nama, double harga, String kategori)
+        +getIdMenu() String
+        +getNama() String
+        +getHarga() double
+        +getKategori() String
+        +setHarga(double harga) void
+        +toString() String
+    }
+
+    class ItemPesananFNB {
+        -MenuMakanan menu
+        -int jumlah
+        +ItemPesananFNB(MenuMakanan menu, int jumlah)
+        +getMenu() MenuMakanan
+        +getJumlah() int
+        +setJumlah(int jumlah) void
+        +hitungSubtotal() double
+        +toString() String
+    }
+
+    ItemPesananFNB o-- "1" MenuMakanan
+
+    class Transaksi {
+        -String idTransaksi
+        -Pelanggan pelanggan
+        -UnitKonsol unitKonsol
+        -int durasi
+        -List~ItemPesananFNB~ daftarFnb
+        -boolean lunas
+        +tambahPesananFnb(MenuMakanan menu, int jumlah) void
+        +hitungTotal() double
+        +prosesPembayaran(MetodePembayaran metode) boolean
+        +cetakStruk() void
+    }
+
+    Transaksi *-- "0..*" ItemPesananFNB
+    Transaksi o-- "1" Pelanggan
+    Transaksi o-- "1" UnitKonsol
+    Transaksi ..> MetodePembayaran
+    Transaksi ..> Diskonable
+
+    class RentalManager {
+        -String namaRental
+        -List~UnitKonsol~ daftarUnit
+        -List~Pelanggan~ daftarPelanggan
+        -List~MenuMakanan~ daftarMenu
+        -List~Transaksi~ riwayatTransaksi
+        +RentalManager(String namaRental)
+        +tambahUnit(UnitKonsol unit) void
+        +tambahPelanggan(Pelanggan p) void
+        +tambahMenu(MenuMakanan m) void
+        +cariUnitById(String id) UnitKonsol
+        +buatTransaksi(Pelanggan p, UnitKonsol u, int durasi) Transaksi
+        +tambahPesananFnb(Transaksi trx, String idMenu, int qty) void
+        +selesaikanTransaksi(Transaksi trx, MetodePembayaran metode) boolean
+        +kembalikanUnit(String idUnit) void
+        +hitungTotalPendapatan() double
+        +tampilkanSemuaUnit() void
+        +tampilkanMenuFnb() void
+        +tampilkanRiwayatTransaksi() void
+    }
+
+    RentalManager o-- "0..*" UnitKonsol
+    RentalManager o-- "0..*" Pelanggan
+    RentalManager o-- "0..*" MenuMakanan
+    RentalManager o-- "0..*" Transaksi
+
+    class Main {
+        +main(String[] args)$ void
+    }
+
+    Main ..> RentalManager
